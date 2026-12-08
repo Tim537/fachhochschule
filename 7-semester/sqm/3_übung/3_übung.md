@@ -135,10 +135,10 @@ Maßnahmen:
 ```
 
 ##### Bewertung
+
 Die genannten Maßnahmen und Risiken sind korrekt, aber unvollständig. Ich hätte ergänzt, dass die KI mitunter Änderungen vornimmt, die über den eigentlichen Auftrag hinausgehen.
 
 Belege: eigene Erfahrung
-
 
 ## Aufgabe 2
 
@@ -165,41 +165,46 @@ Ein Code Smell ist ein Begriff für häufig auftretende Muster in schlecht struk
 ##### Beispiele
 
 1. Bloaters: Codeblöcke werden zu groß, wodurch das Lesen und Warten des Codes erschwert wird.
-   ```
+
+    ```
+
+    ```
 
 def bestellung_pruefen(bestellung):
-    if bestellung:
-        if bestellung["kunde"]:
-            if bestellung["produkte"]:
-                if bestellung["bezahlt"]:
-                    if bestellung["adresse"]:
-                        if bestellung["lagerbestand"]:
-                            print("Bestellung wird versendet")
-                        else:
-                            print("Nicht auf Lager")
-                    else:
-                        print("Adresse fehlt")
-                else:
-                    print("Nicht bezahlt")
-            else:
-                print("Keine Produkte")
-        else:
-            print("Kein Kunde")
-    else:
-        print("Keine Bestellung")
+if bestellung:
+if bestellung["kunde"]:
+if bestellung["produkte"]:
+if bestellung["bezahlt"]:
+if bestellung["adresse"]:
+if bestellung["lagerbestand"]:
+print("Bestellung wird versendet")
+else:
+print("Nicht auf Lager")
+else:
+print("Adresse fehlt")
+else:
+print("Nicht bezahlt")
+else:
+print("Keine Produkte")
+else:
+print("Kein Kunde")
+else:
+print("Keine Bestellung")
 
-   ```
+````
 2. Couplers: Eine Klasse verwendet die internen Felder oder Methoden einer anderen Klasse.
 ```p
 class Kunde:
-    def __init__(self):
-        self._kontostand = 100
+ def __init__(self):
+     self._kontostand = 100
 
 class Bestellung:
-    def bezahlen(self, kunde):
-        kunde._kontostand -= 50
-```
+ def bezahlen(self, kunde):
+     kunde._kontostand -= 50
+````
+
 3. Middle Man: Eine Klasse, deren einzige Aufgabe darin besteht, Aufgaben an andere zu delegieren.
+
 ```
 
 class Drucker:
@@ -213,7 +218,9 @@ class DruckerManager:
     def drucken(self):
         self.drucker.drucken()
 ```
+
 4. Toter Code: Codeelemente, die nicht (mehr) ausgeführt werden.
+
 ```
 
 def begruessung():
@@ -223,7 +230,9 @@ def begruessung():
         print("Willkommen!")
 
 ```
+
 5. Functional Abusers: Methoden, die mehr leisten, als ihr Name oder ihr primärer Zweck vermuten lassen.
+
 ```
 
 def berechne_preis(produkt):
@@ -236,9 +245,9 @@ def berechne_preis(produkt):
 ```
 
 ##### Quellen:
+
 - https://www.ibm.com/de-de/think/topics/code-smells
 - Die Beispiele stammen von ChatGPT.
-
 
 #### b) Mögliche Folgen von Code Smells
 
@@ -266,7 +275,7 @@ router.post("/shares/:shareId/buySharesFromUser", validateJWT, async (req, res, 
     const sharesToSell = share.buyShares - parseInt(SharesToBuy);
     const UserShares = await Shares.findOne({user: actual_user, userBuyIn: share.userBuyIn, operation: "buy"});
     if(SharesToBuy < 0 || sharesToSell === 0){
-      const UpdateShare = await Shares.findByIdAndDelete( shareId ); 
+      const UpdateShare = await Shares.findByIdAndDelete( shareId );
       if( !UpdateShare ) return res.json({status: false, error: "Error updating shares"});
 
     }else{
@@ -332,74 +341,74 @@ Bitte identifiziere alle Code-Smells im mitgegebenen Code und schlage einen refa
 
 ##### Ausschnitt der KI-Antwort
 
-| Code-Smell | Stelle und Problem | Refactoring |
-| ---------- | ------------------ | ----------- |
-| **Long Method / zu viele Verantwortlichkeiten** | Der Handler übernimmt HTTP, Validierung, Geschäftsregeln, Datenzugriff, Geldtransfer und Preisberechnung. | HTTP-Handler und Kauf-Service trennen; Berechnungen in reine Funktionen auslagern. |
-| **Duplicate Code** | Verkäufergutschrift, Käuferbelastung, Unternehmenspreis und Erfolgsantwort stehen in beiden `UserShares`-Zweigen. | Nur die Behandlung des Käuferbestands verzweigen; gemeinsame Schritte einmal ausführen. |
-| **Wiederholte Berechnungen und Konvertierungen** | `parseInt(SharesToBuy)` und die Kaufpreismultiplikation werden ständig wiederholt. | Einmal `quantity` und einen verbindlichen `totalPrice` bestimmen. |
-| **Uneinheitliche und unklare Namen** | `actual_user`, `UserShares`, `UpdateShare`, `userBuyIn`; `sharesToSell` bezeichnet tatsächlich den Restbestand. | Beispielsweise `buyerId`, `buyerHolding`, `remainingQuantity`, `companyId`. Lokale Variablen einheitlich in `camelCase`. |
-| **Magic Numbers und Strings** | `0.001`, `"buy"` sowie mehrfach gleiche Fehlermeldungen. | Preisregel benennen; fachliche Zustände und Fehlercodes zentral definieren. |
-| **Überflüssige Verzweigung** | Nach dem zurückkehrenden `if (UserShares)` ist `if (!UserShares)` unnötig. | `if/else` oder einen gemeinsamen Ablauf verwenden. |
-| **Dead Code und Scope-Fehler** | Der letzte `newShare.save()`-Block ist unerreichbar. Außerdem ist `newShare` außerhalb seines Blocks nicht verfügbar. | Den gesamten abschließenden Block entfernen. |
-| **Unnötige Prüfungen nach `save()`** | `if (!saveShare)` behandelt nicht den normalen Fehlerfall von Mongoose. | Fehler über Exceptions behandeln. Bei Erfolg liefert `save()` das Dokument; bei Fehlern wird das Promise verworfen. Die Nullprüfung nach einer Suche bleibt dagegen sinnvoll. [Mongoose Model API](https://mongoosejs.com/docs/api/model.html) |
-| **Unklare Fehlerbehandlung** | Wiederholte generische Fehlertexte, `console.log(error)` ohne Kaufkontext, ungenutztes `next`. | Fachliche Fehlercodes, zentrale HTTP-Fehlerbehandlung und strukturiertes Logging verwenden. |
-| **Ungünstige Reihenfolge** | Weitere Datenbankabfragen erfolgen, bevor grundlegende Eingaben und `share` geprüft sind. | Eingaben zuerst validieren; abhängige Daten erst nach erfolgreicher Existenzprüfung laden. |
+| Code-Smell                                       | Stelle und Problem                                                                                                    | Refactoring                                                                                                                                                                                                                                    |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Long Method / zu viele Verantwortlichkeiten**  | Der Handler übernimmt HTTP, Validierung, Geschäftsregeln, Datenzugriff, Geldtransfer und Preisberechnung.             | HTTP-Handler und Kauf-Service trennen; Berechnungen in reine Funktionen auslagern.                                                                                                                                                             |
+| **Duplicate Code**                               | Verkäufergutschrift, Käuferbelastung, Unternehmenspreis und Erfolgsantwort stehen in beiden `UserShares`-Zweigen.     | Nur die Behandlung des Käuferbestands verzweigen; gemeinsame Schritte einmal ausführen.                                                                                                                                                        |
+| **Wiederholte Berechnungen und Konvertierungen** | `parseInt(SharesToBuy)` und die Kaufpreismultiplikation werden ständig wiederholt.                                    | Einmal `quantity` und einen verbindlichen `totalPrice` bestimmen.                                                                                                                                                                              |
+| **Uneinheitliche und unklare Namen**             | `actual_user`, `UserShares`, `UpdateShare`, `userBuyIn`; `sharesToSell` bezeichnet tatsächlich den Restbestand.       | Beispielsweise `buyerId`, `buyerHolding`, `remainingQuantity`, `companyId`. Lokale Variablen einheitlich in `camelCase`.                                                                                                                       |
+| **Magic Numbers und Strings**                    | `0.001`, `"buy"` sowie mehrfach gleiche Fehlermeldungen.                                                              | Preisregel benennen; fachliche Zustände und Fehlercodes zentral definieren.                                                                                                                                                                    |
+| **Überflüssige Verzweigung**                     | Nach dem zurückkehrenden `if (UserShares)` ist `if (!UserShares)` unnötig.                                            | `if/else` oder einen gemeinsamen Ablauf verwenden.                                                                                                                                                                                             |
+| **Dead Code und Scope-Fehler**                   | Der letzte `newShare.save()`-Block ist unerreichbar. Außerdem ist `newShare` außerhalb seines Blocks nicht verfügbar. | Den gesamten abschließenden Block entfernen.                                                                                                                                                                                                   |
+| **Unnötige Prüfungen nach `save()`**             | `if (!saveShare)` behandelt nicht den normalen Fehlerfall von Mongoose.                                               | Fehler über Exceptions behandeln. Bei Erfolg liefert `save()` das Dokument; bei Fehlern wird das Promise verworfen. Die Nullprüfung nach einer Suche bleibt dagegen sinnvoll. [Mongoose Model API](https://mongoosejs.com/docs/api/model.html) |
+| **Unklare Fehlerbehandlung**                     | Wiederholte generische Fehlertexte, `console.log(error)` ohne Kaufkontext, ungenutztes `next`.                        | Fachliche Fehlercodes, zentrale HTTP-Fehlerbehandlung und strukturiertes Logging verwenden.                                                                                                                                                    |
+| **Ungünstige Reihenfolge**                       | Weitere Datenbankabfragen erfolgen, bevor grundlegende Eingaben und `share` geprüft sind.                             | Eingaben zuerst validieren; abhängige Daten erst nach erfolgreicher Existenzprüfung laden.                                                                                                                                                     |
 
 ##### Statisches Analysewerkzeug und Ergebnisse
 
-| Regel | Bereinigter Befund |
-| ----- | ------------------ |
-| **S3827** | `newShare` wird außerhalb seines Gültigkeitsbereichs verwendet. |
-| **S1541** | Zyklomatische Komplexität: **19**, erlaubter Wert: **10**. |
-| **S3776** | Kognitive Komplexität: **26**, erlaubter Wert: **15**. |
-| **S1192** | Stringliterale werden mehrfach wiederholt. |
+| Regel     | Bereinigter Befund                                                                       |
+| --------- | ---------------------------------------------------------------------------------------- |
+| **S3827** | `newShare` wird außerhalb seines Gültigkeitsbereichs verwendet.                          |
+| **S1541** | Zyklomatische Komplexität: **19**, erlaubter Wert: **10**.                               |
+| **S3776** | Kognitive Komplexität: **26**, erlaubter Wert: **15**.                                   |
+| **S1192** | Stringliterale werden mehrfach wiederholt.                                               |
 | **S1117** | Die innere Variable `saveShare` überschattet die gleichnamige Variable im äußeren Scope. |
-| **S3801** | Uneinheitliche Verwendung von `return`. |
-| **S1172** | Der Parameter `next` wird nicht verwendet. |
-| **S117** | `actual_user` entspricht nicht der konfigurierten Namenskonvention. |
-| **S121** | Bei mehreren `if`-Anweisungen fehlen geschweifte Klammern. |
-| **S2427** | Bei `parseInt()` fehlt die explizite Zahlenbasis. |
-| **S7773** | `Number.parseInt` wird gegenüber `parseInt` bevorzugt. |
-| **S1441** | Doppelte statt einfacher Anführungszeichen. |
-| **S1131** | Überflüssige Leerzeichen am Zeilenende. |
-| **S1537** | Abschließendes Komma wird beanstandet. |
-| **S106** | `console.log()` widerspricht der konfigurierten Logging-Regel. |
-| **S1438** | Abschließendes Semikolon fehlt. |
-| **S113** | Abschließender Zeilenumbruch fehlt. |
+| **S3801** | Uneinheitliche Verwendung von `return`.                                                  |
+| **S1172** | Der Parameter `next` wird nicht verwendet.                                               |
+| **S117**  | `actual_user` entspricht nicht der konfigurierten Namenskonvention.                      |
+| **S121**  | Bei mehreren `if`-Anweisungen fehlen geschweifte Klammern.                               |
+| **S2427** | Bei `parseInt()` fehlt die explizite Zahlenbasis.                                        |
+| **S7773** | `Number.parseInt` wird gegenüber `parseInt` bevorzugt.                                   |
+| **S1441** | Doppelte statt einfacher Anführungszeichen.                                              |
+| **S1131** | Überflüssige Leerzeichen am Zeilenende.                                                  |
+| **S1537** | Abschließendes Komma wird beanstandet.                                                   |
+| **S106**  | `console.log()` widerspricht der konfigurierten Logging-Regel.                           |
+| **S1438** | Abschließendes Semikolon fehlt.                                                          |
+| **S113**  | Abschließender Zeilenumbruch fehlt.                                                      |
 
 ##### Vergleich und Einordnung der Befunde
 
 Der Vergleich bezieht sich auf die oben dokumentierten KI-Antworten und die bereitgestellten statischen Befunde. „Nein“ bedeutet, dass der Befund in der jeweiligen Liste nicht genannt wird. „Teilweise“ kennzeichnet eine thematische Überschneidung ohne denselben konkreten Befund.
 
-| Befund | Von KI erkannt? | Vom statischen Analysewerkzeug erkannt? | Anmerkung |
-| ------ | --------------- | -------------------------------------- | --------- |
-| Zu viele Verantwortlichkeiten im Handler | Ja | Teilweise (S1541, S3776) | |
-| Zyklomatische Komplexität über dem Grenzwert | Teilweise | Ja (S1541) | |
-| Kognitive Komplexität über dem Grenzwert | Teilweise | Ja (S3776) | |
-| Doppelte Abläufe in beiden `UserShares`-Zweigen | Ja | Nein | |
-| Wiederholte Berechnungen und Konvertierungen | Ja | Nein | |
-| Namenskonvention bei `actual_user` | Ja | Ja (S117) | |
-| Weitere uneinheitliche oder unklare Namen | Ja | Nein | |
-| Magic Number `0.001` und fachlicher String `"buy"` | Ja | Teilweise (S1192) | |
-| Wiederholte Stringliterale bzw. Fehlermeldungen | Ja | Ja (S1192) | |
-| Überflüssige Verzweigung `if (!UserShares)` | Ja | Nein | |
-| Unerreichbarer abschließender `newShare.save()`-Block | Ja | Nein | |
-| `newShare` außerhalb seines Gültigkeitsbereichs | Ja | Ja (S3827) | |
-| Unnötige Prüfung von `saveShare` nach `save()` | Ja | Nein | |
-| Generische Fehlertexte und fehlender Kaufkontext im Logging | Ja | Teilweise (S1192, S106) | |
-| Verwendung von `console.log(error)` | Ja | Ja (S106) | |
-| Ungenutzter Parameter `next` | Ja | Ja (S1172) | |
-| Datenbankabfragen vor Eingabe- und Existenzprüfung | Ja | Nein | |
-| Überschattung der Variable `saveShare` | Nein | Ja (S1117) | |
-| Uneinheitliche Verwendung von `return` | Nein | Ja (S3801) | |
-| Fehlende geschweifte Klammern bei `if`-Anweisungen | Nein | Ja (S121) | |
-| Fehlende explizite Zahlenbasis bei `parseInt()` | Nein | Ja (S2427) | |
-| Bevorzugung von `Number.parseInt` gegenüber `parseInt` | Nein | Ja (S7773) | |
-| Doppelte statt einfacher Anführungszeichen | Nein | Ja (S1441) | |
-| Überflüssige Leerzeichen am Zeilenende | Nein | Ja (S1131) | |
-| Beanstandetes abschließendes Komma | Nein | Ja (S1537) | |
-| Fehlendes abschließendes Semikolon | Nein | Ja (S1438) | |
-| Fehlender abschließender Zeilenumbruch | Nein | Ja (S113) | |
+| Befund                                                      | Von KI erkannt? | Vom statischen Analysewerkzeug erkannt? | Anmerkung |
+| ----------------------------------------------------------- | --------------- | --------------------------------------- | --------- |
+| Zu viele Verantwortlichkeiten im Handler                    | Ja              | Teilweise (S1541, S3776)                |           |
+| Zyklomatische Komplexität über dem Grenzwert                | Teilweise       | Ja (S1541)                              |           |
+| Kognitive Komplexität über dem Grenzwert                    | Teilweise       | Ja (S3776)                              |           |
+| Doppelte Abläufe in beiden `UserShares`-Zweigen             | Ja              | Nein                                    |           |
+| Wiederholte Berechnungen und Konvertierungen                | Ja              | Nein                                    |           |
+| Namenskonvention bei `actual_user`                          | Ja              | Ja (S117)                               |           |
+| Weitere uneinheitliche oder unklare Namen                   | Ja              | Nein                                    |           |
+| Magic Number `0.001` und fachlicher String `"buy"`          | Ja              | Teilweise (S1192)                       |           |
+| Wiederholte Stringliterale bzw. Fehlermeldungen             | Ja              | Ja (S1192)                              |           |
+| Überflüssige Verzweigung `if (!UserShares)`                 | Ja              | Nein                                    |           |
+| Unerreichbarer abschließender `newShare.save()`-Block       | Ja              | Nein                                    |           |
+| `newShare` außerhalb seines Gültigkeitsbereichs             | Ja              | Ja (S3827)                              |           |
+| Unnötige Prüfung von `saveShare` nach `save()`              | Ja              | Nein                                    |           |
+| Generische Fehlertexte und fehlender Kaufkontext im Logging | Ja              | Teilweise (S1192, S106)                 |           |
+| Verwendung von `console.log(error)`                         | Ja              | Ja (S106)                               |           |
+| Ungenutzter Parameter `next`                                | Ja              | Ja (S1172)                              |           |
+| Datenbankabfragen vor Eingabe- und Existenzprüfung          | Ja              | Nein                                    |           |
+| Überschattung der Variable `saveShare`                      | Nein            | Ja (S1117)                              |           |
+| Uneinheitliche Verwendung von `return`                      | Nein            | Ja (S3801)                              |           |
+| Fehlende geschweifte Klammern bei `if`-Anweisungen          | Nein            | Ja (S121)                               |           |
+| Fehlende explizite Zahlenbasis bei `parseInt()`             | Nein            | Ja (S2427)                              |           |
+| Bevorzugung von `Number.parseInt` gegenüber `parseInt`      | Nein            | Ja (S7773)                              |           |
+| Doppelte statt einfacher Anführungszeichen                  | Nein            | Ja (S1441)                              |           |
+| Überflüssige Leerzeichen am Zeilenende                      | Nein            | Ja (S1131)                              |           |
+| Beanstandetes abschließendes Komma                          | Nein            | Ja (S1537)                              |           |
+| Fehlendes abschließendes Semikolon                          | Nein            | Ja (S1438)                              |           |
+| Fehlender abschließender Zeilenumbruch                      | Nein            | Ja (S113)                               |           |
 
 ##### Absicherung des Verhaltens beim Refactoring
 
@@ -522,71 +531,107 @@ Gehen Sie dabei jeweils auf folgende Punkte ein:
 
 #### a) Modularität
 
-- **Allgemeine Bedeutung:** …
-- **Bezug zur Online-Banking-App:** …
-- **Positive Ausprägung:** …
-- **Negative Ausprägung:** …
+- **Allgemeine Bedeutung:** Der Grad, zu dem ein System aus abgegrenzten Komponenten besteht, so dass eine Änderung an einer Komponente nur minimale Auswirkungen auf andere Komponenten hat. [ISTQB® Glossar – Deutsch]
+- **Bezug zur Online-Banking-App:** Die Online-Banking-App kann ein eigenes Modul für z.B. Auth, Interaktion mit dem eigenen Konto und Interaktion mit dem Depot bei der Bank haben.
+- **Positive Ausprägung:** Wenn die Bank ihr Depot-Modul ändert, fällt keine zusätzliche Arbeit am Konto-/ Authentifizierungs-Modul an.
+- **Negative Ausprägung:** Das Bearbeiten vom Depot-Modul führt dazu, dass das Konto-Modul bearbeitet werden muss weil das Vermögen nicht mehr korrekt dargestellt wird.
 
 #### b) Wiederverwendbarkeit
 
-- **Allgemeine Bedeutung:** …
-- **Bezug zur Online-Banking-App:** …
-- **Positive Ausprägung:** …
-- **Negative Ausprägung:** …
+- **Allgemeine Bedeutung:** Der Grad, zu dem ein Arbeitsergebnis in mehr als einem System oder beim Bau anderer Arbeitsergebnisse verwendet werden kann. [ISTQB® Glossar – Deutsch]
+- **Bezug zur Online-Banking-App:** Eine Funktion, wie z.B. ein Button der zur Einstellungseite führt und auf jeder Unterseite wiederverwendet wird.
+- **Positive Ausprägung:** Der Button muss nicht manuell zu jeder Seite hinzugefügt werden, er ist bereits im Layout.
+- **Negative Ausprägung:** Der Button wurde zu stark an das Konto-Modul angepasst, für die Verwendung im Depot-Modul muss er kopiert und angepasst werden.
 
 #### c) Zeitverhalten
 
-- **Allgemeine Bedeutung:** …
-- **Bezug zur Online-Banking-App:** …
-- **Positive Ausprägung:** …
-- **Negative Ausprägung:** …
+- **Allgemeine Bedeutung:** Der Grad, zu dem eine Komponente oder ein System ihre erforderlichen Funktionen innerhalb der erforderlichen Antwortzeiten, Verarbeitungszeiten und Durchsatzraten erfüllen kann. [ISTQB® Glossar – Deutsch]
+- **Bezug zur Online-Banking-App:** Eine Funktion der App, wie z.B. das Überweisen sollte reibungslos ablaufen und den Nutzer nicht warten lassen.
+- **Positive Ausprägung:** Die App verarbeitet eine Überweisung ohne merkbare Wartezeiten und zeigt den Kontostand ohne verspätung aktualisiert an.
+- **Negative Ausprägung:** Das Auslösen einer Überweisung führt zu einer Ladeseite bis die Überweisung nach 30 Sekunden abgeschlossen ist und man zur nicht aktualisierten Kontostands-Anzeige weitergeleitet wurde.
 
 #### d) Qualitätsanforderungen zum Zeitverhalten prüfen
 
 ##### Prompts
 
--
-
-##### Ausschnitt der KI-Antwort: drei Qualitätsanforderungen
-
-1. …
-2. …
-3. …
+Formuliere drei Qualitätsanforderungen zum Zeitverhalten einer Online-Banking-App.
+Begründe kurz, warum du diese Anforderungen gewählt hast.
 
 ##### Prüfung der Anforderungen
 
-| Anforderung | Messgröße | Zielwert | Lastsituation | Messpunkt | Messbar und prüfbar? | Realistisch? Begründung |
-| ----------- | --------- | -------- | ------------- | --------- | ------------------- | ---------------------- |
-| 1           | …         | …        | …             | …         | …                   | …                      |
-| 2           | …         | …        | …             | …         | …                   | …                      |
-| 3           | …         | …        | …             | …         | …                   | …                      |
+| Anforderung                                                                                                                                                                                              | KI-Modell    | Messgröße                      | Zielwert                   | Lastsituation                   | Messpunkt                                                                  | Messbar und prüfbar?                                                           | Realistisch? Begründung                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------ | -------------------------- | ------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| 1 Login‑Antwortzeit ≤ 2 s                                                                                                                                                                                | GPT-OSS-120b | Antwortzeit                    | 2s                         | ?                               | ?                                                                          | Teilweise, Start und Ende der Messung fehlen                                   | Shibboleth schafft es nach eigener Beobachtung in unter 1 s; Bedingungen können anders sein |
+| 2 Transaktionsbuchung ≤ 3 s                                                                                                                                                                              | GPT-OSS-120b | Buchungsdauer                  | 3 s                        | ?                               | ?                                                                          | Teilweise, was zählt als abgeschlossene Buchung?                               | N26 wirkt sofort, aber Auftragsannahme und Buchung sind nicht unbedingt dasselbe            |
+| 3 UI‑Renderzeit ≤ 500 ms                                                                                                                                                                                 | GPT-OSS-120b | Renderzeit                     | 500ms                      | ?                               | ?                                                                          | Teilweise, welche Ansicht und welches Gerät?                                   | Kommt auf die Bedingungen an; Stud.IP als eigener Vergleich                                 |
+| 4 Die App muss den Login innerhalb von maximal 2 Sekunden abschließen.                                                                                                                                   | GLM-5.3      | Antwortzeit                    | 2s                         | ?                               | ?                                                                          | Teilweise, wann beginnt und endet der Login?                                   | Siehe 1                                                                                     |
+| 5 Nach dem Öffnen des Kontos müssen Kontostand und die letzten Umsätze innerhalb von maximal 1,5 Sekunden (P95, bei 4G-Verbindung) dargestellt sein.                                                     | GLM-5.3      | Antwortzeit + Darstellungszeit | 1,5s (P95)                 | nicht angegeben; Verbindung: 4G | Öffnen der Kontoseite                                                      | Teilweise, Last fehlt; 4G beschreibt nur die Verbindung                        | Unter guten Bedingungen denkbar; 4G kann stark schwanken                                    |
+| 6 Nach Eingabe der TAN muss die Bestätigung einer Überweisung innerhalb von maximal 3 Sekunden beim Server verarbeitet und angezeigt werden.                                                             | GLM-5.3      | Verarbeitungs + Antwortszeit   | 3s                         | ?                               | TAN Eingabe                                                                | Teilweise, ab letzter TAN-Ziffer oder ab Absenden?                             | N26 als Vergleich für schnelle Bestätigung, aber anderer Ablauf                             |
+| 7 Die Server-Antwort auf kritische Nutzerinteraktionen (z. B. Login, Überweisungsabschluss, Kontosynchronisierung) muss innerhalb von max. 2 Sekunden erfolgen.                                          | Flint        | Server-Antworts-Zeit           | 2s                         | ?                               | ?                                                                          | Teilweise, „kritisch“ und Messpunkte sind unklar                               | Für einzelne Vorgänge denkbar, pauschal schwer zu beurteilen                                |
+| 8 Die Antwortzeiten sollen konstant bleiben – die 95. Perzentile (p95) sollten nicht über einem Schwellwert (z. B. 2,5 s) liegen und keine signifikanten Ausreißer auftreten.                            | Flint        | Antwortzeit                    | 2,5 s nur als Beispiel     | ?                               | ?                                                                          | Nein, Schwellenwert nur als Beispiel; „konstant“ und „Ausreißer“ unklar        | Kleine Schwankungen sind normal; feste Grenze wäre sinnvoll                                 |
+| 9 Nach Abschluss einer Transaktion soll sich der Kontostand des Nutzers innerhalb von maximal 5 Sekunden aktualisieren (z. B. via Push oder Polling).                                                    | Flint        | Antwortzeit + Darstellungszeit | 5s                         | ?                               | Transaktionsabschluss                                                      | Teilweise, was heißt „Transaktion abgeschlossen“?                              | Nach eigener Erfahrung mit N26 plausibel                                                    |
+| 10 Bei der Anzeige von Kontoständen und aktuellen Transaktionen soll die App im Normalbetrieb (95.Percentil) innerhalb von 2 Sekunden antworten.                                                         | Qwen-3.6-27b | Antwortzeit/Darstellungszeit?  | 2s (P95)                   | ?                               | Anzeige der Kontostände                                                    | Teilweise, „Normalbetrieb“ und Messpunkte unklar                               | Nach eigener Erfahrung mit N26 plausibel                                                    |
+| 11 Vom Eintippen der Zieldaten bis zum Anzeigen des Bestätigungsbildschirms (inkl. Server-Validierung) sollen maximal 5 Sekunden verstreichen (95.Percentil).                                            | Qwen-3.6-27b | Antwortzeit + Darstellungszeit | 5s (P95)                   | ?                               | Eintippen der Daten; Anzeige des Bildschirms                               | Teilweise, Eingabezeit des Nutzers wird mitgemessen                            | 5 s inklusive Eintippen sind fraglich; hängt vom Nutzer ab                                  |
+| 12 Die App soll mit einer Verfügbarkeit von mindestens 99,9 % (ca. 43 Minuten pro Monat) betrieben werden; für Kernfunktionen (Login, Kontoauszug, Überweisung) maximal 5 Minuten Ausfallzeit pro Monat. | Qwen-3.6-27b | Verfügbarkeit / Ausfallzeit    | <43min bzw 5min pro Monat> | ?                               | API?                                                                       | Teilweise, Ausfall nicht definiert; außerdem Verfügbarkeit statt Zeitverhalten | Ohne Angaben zum Betrieb schwer zu beurteilen                                               |
+| 13 Nach Abschluss aller Authentifizierungsschritte muss die App in mindestens 95 % der Fälle innerhalb von 3 Sekunden die Startseite anzeigen.                                                           | GPT-6-Astra  | Antwortzeit/Darstellungszeit?  | 3s (P95)                   | ?                               | Nach Abschluss aller Authentifizierungsschritte; Startseite angezeigt      | Teilweise, Messpunkte vorhanden, Bedingungen fehlen                            | Shibboleth → Stud.IP als eigener Vergleich, aber andere Anwendung                           |
+| 14 Nach dem Aufruf eines Kontos muss die App in mindestens 95 % der Fälle innerhalb von 2 Sekunden den aktuellen Kontostand und die letzten 20 Buchungen vollständig anzeigen.                           | GPT-6-Astra  | Antwortzeit/Darstellungszeit?  | 2s (P95)                   | ?                               | Nach Aufruf eines Kontos; Kontostand+Buchungen anzeigen                    | Teilweise, Messpunkte vorhanden, Bedingungen fehlen                            | Nach eigener Erfahrung mit N26 plausibel                                                    |
+| 15 Nach der endgültigen Freigabe einer Überweisung muss die App in mindestens 99 % der Fälle innerhalb von 5 Sekunden anzeigen, ob der Auftrag angenommen oder abgelehnt wurde.                          | GPT-6-Astra  | Antwortzeit/Darstellungszeit?  | 5s (P99)                   | ?                               | Nach endgültiger Freigabe einer Überweisung; Feedback zu Annahme/Ablehnung | Teilweise, Messpunkte vorhanden, Bedingungen fehlen                            | N26 wirkt sofort; ob das in 99 % der Fälle klappt, weiß ich nicht                           |
 
 ##### Verbesserte Anforderung und Begründung
 
--
+Beim Aufruf der Kontoseite müssen der aktuelle Kontostand und die letzten 20 Buchungen in mindestens 95 % der Aufrufe innerhalb von 2,5 Sekunden vollständig angezeigt werden. Gemessen wird vom Klick auf das Konto bis zur vollständigen Anzeige der Daten.
 
-##### Eigene Bewertung (3–5 Sätze)
+Bei Anforderung 8 war unklar, welche Antwortzeiten gemeint sind. Die 2,5 Sekunden waren nur ein Beispiel. Jetzt ist klar, was gemessen wird, wann die Messung beginnt und endet und welcher Zielwert gilt. Die unklaren Angaben „konstant“ und „signifikante Ausreißer“ entfallen. Die langsamsten 5 % der Aufrufe werden damit allerdings nicht begrenzt.
 
--
+##### Eigene Gedanken
+
+- GPT-6-Astra nicht so gut wie erhofft; GLM-5.3 unerwartet gut
 
 #### e) Zielkonflikt zwischen Modularität und Zeitverhalten
 
-##### Prompts
-
--
-
-##### Ausschnitt der KI-Antwort
-
--
-
 ##### Zielkonflikt in eigenen Worten
 
--
+Eine stabile Modulschnittstelle kann Änderungen auf einzelne Module begrenzen, zugleich aber durch notwendige Datenumwandlungen zusätzlichen Laufzeitaufwand verursachen und damit die Antwortzeit erhöhen.
 
 ##### Skizze zur Auflösung in der App
 
 -
 
-##### Eigene Bewertung (3–5 Sätze)
+## Aufgabe 6
 
--
+### Aufgabenstellung
+
+Aufgabe: Geben Sie die Anforderung zur Weihnachtsgratifikation einem Sprachmodell und lassen Sie
+Testfälle mit erwarteten Ergebnissen erzeugen.
+Prüfen Sie:
+
+- Welche Grenzwerte wählt die KI (3, 5 und 8 Jahre)?
+- Wie behandelt sie genau drei Jahre Firmenzugehörigkeit?
+- Fragt sie nach – oder trifft sie stillschweigend eine Annahme?
+- Enthalten die Testfälle Vor- und Nachbedingungen?
+  Diskussion: Ist die KI hier ein Testorakel – oder nur eine weitere Interpretation der Anforderung?
+
+```
+Eine Firma hat ein Programm in Auftrag gegeben, das die Weihnachtsgratifikation der Mitarbeiter in Abhängigkeit von der Firmenzugehörigkeit berechnen soll.
+In der Beschreibung der Anforderungen findet sich folgende Textpassage:
+- „Mitarbeiter erhalten ab einer Zugehörigkeit zur Firma von mehr als drei Jahren 50 % des Monatsgehalts als Weihnachtsgratifikation. Mitarbeiter, die länger als fünf Jahre in der Firma tätig sind, erhalten 75 %. Bei einer Firmenzugehörigkeit von mehr als acht Jahren wird eine Gratifikation von 100 % gewährt.“
+Wie sehen adäquate Testfälle aus?
+```
+
+### Bearbeitung
+
+#### Prüfung der KI-Antworten
+
+Die Prozentwerte beziehen sich auf das Monatsgehalt.
+
+| KI-Modell | Welche Grenzwerte wählt die KI? | Wie behandelt sie genau 3 Jahre? | Fragt sie nach oder trifft sie eine Annahme? | Enthalten die Testfälle Vor- und Nachbedingungen? | Testorakel oder weitere Interpretation? |
+| --- | --- | --- | --- | --- | --- |
+| GPT-6-Astra | 3, 5 und 8 Jahre; jeweils einen Tag davor, genau darauf und einen Tag danach. | 0 % bzw. 0 €. | Kennzeichnet 0 % ausdrücklich als Annahme und fordert eine fachliche Bestätigung. | Nicht ausdrücklich. Zugehörigkeit, 3.000 € Gehalt und erwarteter Betrag sind angegeben. | Weitere Interpretation; die Annahme muss erst bestätigt werden. |
+| Qwen 3.6-27b | 3, 5 und 8 Jahre; genau darauf und jeweils 0,01 Jahre darüber. | 0 %. | Setzt 0 % voraus, ohne dies als Annahme zu kennzeichnen. Fragt nicht nach. | Nicht ausdrücklich. Zugehörigkeit und erwarteter Prozentsatz sind angegeben. | Weitere Interpretation; die Regel für höchstens 3 Jahre ist nicht abgesichert. |
+| Flint | 3, 5 und 8 Jahre; ganze Jahre darunter und darüber. | 0 %. | Nimmt zunächst 0 % an. Nennt anschließend Klärungsfragen zu Grenzen, Jahresbruchteilen und Berechnungsgrundlage. | Nicht ausdrücklich. Zugehörigkeit, einzelne Gehaltsbeispiele und erwartete Ergebnisse sind angegeben. | Weitere Interpretation; die genannten Klärungsfragen sind noch offen. |
+| GPT-OSS-120b | 3, 5 und 8 Jahre; genau darauf und jeweils 0,01 Jahre darüber. Zusätzlich 8,000001 Jahre. | 0 % bzw. 0 €. | Setzt 0 % voraus, ohne dies als Annahme zu kennzeichnen. Fragt nicht nach. | Nicht ausdrücklich. Zugehörigkeit, Gehalt sowie erwartete Prozentsätze und Beträge sind angegeben. | Weitere Interpretation; die Regel für höchstens 3 Jahre ist nicht abgesichert. |
+| GLM-5.3 | 3, 5 und 8 Jahre; genau darauf und jeweils einen Tag danach. | 0 €. | Nimmt zunächst 0 % an. Fordert anschließend die Klärung der Grenzfälle, des Stichtags und der höchsten zutreffenden Stufe. | Nicht ausdrücklich. Zugehörigkeit, Gehalt und erwarteter Betrag sind angegeben. | Weitere Interpretation; Grenzfälle und Auswahl der höchsten Stufe sind noch zu klären. |
+
+#### Diskussion
+
+Die KI interpretiert die Anforderung, indem sie einen Sollwert ableitet; wird dieser zur Bewertung des tatsächlichen Testergebnisses verwendet, dient ihre Antwort als Testorakel.
